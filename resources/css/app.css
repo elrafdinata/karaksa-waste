@@ -1,9 +1,55 @@
-@import 'tailwindcss';
+@import "tailwindcss";
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
+@source "../views";
+@source "../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views";
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Design token KARAKSA WASTE (Spesifikasi 9.1):
+ * krem/off-white, olive, cokelat/charcoal, heading serif, body sans-serif.
+ * Nilai warna ada di variabel --kw-*; mode gelap hanya mengganti variabel,
+ * sehingga class seperti bg-page / text-ink otomatis ikut berubah.
+ */
+:root {
+    --kw-page: #f7f3ea;
+    --kw-surface: #fffdf8;
+    --kw-ink: #3b322c;
+    --kw-muted: #7a6f66;
+    --kw-line: #e4dccb;
+    --kw-brand: #5f6b3a;
+    --kw-brand-hover: #4e5930;
+    --kw-brand-soft: #e8ecd8;
+    --kw-on-brand: #fffdf8;
+}
+
+.dark {
+    --kw-page: #1f1c18;
+    --kw-surface: #29251f;
+    --kw-ink: #efe8dc;
+    --kw-muted: #a89d90;
+    --kw-line: #3a342d;
+    --kw-brand: #b5c27a;
+    --kw-brand-hover: #c6d28c;
+    --kw-brand-soft: #343b22;
+    --kw-on-brand: #1f1c18;
+}
+
+@theme inline {
+    --color-page: var(--kw-page);
+    --color-surface: var(--kw-surface);
+    --color-ink: var(--kw-ink);
+    --color-muted: var(--kw-muted);
+    --color-line: var(--kw-line);
+    --color-brand: var(--kw-brand);
+    --color-brand-hover: var(--kw-brand-hover);
+    --color-brand-soft: var(--kw-brand-soft);
+    --color-on-brand: var(--kw-on-brand);
+
+    --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-serif: Georgia, "Times New Roman", Times, serif;
+}
+
+[x-cloak] {
+    display: none !important;
 }
