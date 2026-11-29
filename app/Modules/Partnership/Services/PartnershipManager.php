@@ -155,6 +155,10 @@ class PartnershipManager
                 $this->fail(__('Dukungan ini sudah dicatat ke kas. Reversal transaksi kasnya dahulu di menu Keuangan.'));
             }
 
+            if (DB::table('partner_goods_receipts')->where('support_id', $support->id)->where('status', 'recorded')->exists()) {
+                $this->fail(__('Dukungan ini sudah diterima ke stok. Batalkan penerimaannya dahulu di menu Inventaris.'));
+            }
+
             $before = $this->supportSnapshot($support);
 
             $support->fill(['status' => 'cancelled', 'cancel_reason' => $reason])->save();

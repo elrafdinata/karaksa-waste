@@ -104,7 +104,7 @@
             </div>
 
             <p class="mt-3 text-xs text-muted" x-show="kind === 'money'">{{ __('Dana masuk buku kas setelah dicatat lewat menu Keuangan, tab Belum Dicatat ke Kas.') }}</p>
-            <p class="mt-3 text-xs text-muted" x-show="kind === 'goods'" x-cloak>{{ __('Barang bukan pendapatan kas. Barang masuk stok setelah modul Inventaris tersedia dan barang diperiksa.') }}</p>
+            <p class="mt-3 text-xs text-muted" x-show="kind === 'goods'" x-cloak>{{ __('Barang bukan pendapatan kas. Barang masuk stok lewat menu Inventaris, tab Barang Mitra, setelah diperiksa.') }}</p>
             <p class="mt-3 text-xs text-muted" x-show="kind === 'service'" x-cloak>{{ __('Jasa hanya dicatat sebagai nilai estimasi, bukan kas.') }}</p>
 
             <div class="mt-6 flex gap-2">

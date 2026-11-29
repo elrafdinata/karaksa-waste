@@ -8,6 +8,7 @@ use App\Modules\Customer\Models\Customer;
 use App\Modules\Finance\Models\CashAccount;
 use App\Modules\Finance\Models\CashTransaction;
 use App\Modules\Finance\Models\FinanceCategory;
+use App\Modules\Inventory\Models\Purchase;
 use App\Modules\OrganicMaggot\Models\MaggotSale;
 use App\Modules\Partnership\Models\PartnerSupport;
 use App\Modules\SystemAdministration\Services\AuditLogger;
@@ -31,6 +32,7 @@ class CashLinker
         'fish_sale' => FishSale::class,
         'bank_payout' => BankPayout::class,
         'partner_support' => PartnerSupport::class,
+        'purchase' => Purchase::class,
     ];
 
     private const CATEGORY = [
@@ -38,6 +40,7 @@ class CashLinker
         'fish_sale' => 'PENJ_LELE',
         'bank_payout' => 'PAYOUT_BANK',
         'partner_support' => 'BANTUAN_MITRA',
+        'purchase' => 'PENGADAAN',
     ];
 
     private const LIMIT = 200;
@@ -78,6 +81,10 @@ class CashLinker
 
         foreach ($supports as $s) {
             $items->push(['type' => 'partner_support', 'id' => $s->id, 'code' => $s->support_code, 'date' => $s->received_on, 'party' => $s->partnership->partner->name, 'amount' => (string) $s->amount, 'direction' => 'in']);
+        }
+
+        foreach (Purchase::with('request')->where('status', 'recorded')->whereNull('cash_transaction_id')->orderBy('purchased_on')->limit(self::LIMIT)->get() as $p) {
+            $items->push(['type' => 'purchase', 'id' => $p->id, 'code' => $p->purchase_code, 'date' => $p->purchased_on, 'party' => $p->vendor, 'amount' => (string) $p->total_amount, 'direction' => 'out']);
         }
 
         return $items->sortBy(fn ($i) => $i['date']->timestamp)->values();
@@ -175,6 +182,11 @@ class CashLinker
 
             return ['in', (string) $source->amount, $source->received_on->toDateString(),
                 'Dukungan mitra '.$source->support_code.' ('.$partner.')', $partner, $source->evidence_note ? mb_substr($source->evidence_note, 0, 100) : null];
+        }
+
+        if ($type === 'purchase') {
+            return ['out', (string) $source->total_amount, $source->purchased_on->toDateString(),
+                'Pembelian pengadaan '.$source->purchase_code.' ('.$source->vendor.')', $source->vendor, $source->evidence_note ? mb_substr($source->evidence_note, 0, 100) : null];
         }
 
         $code = $source->withdrawal?->request_code ?? ('PAYOUT-'.$source->id);

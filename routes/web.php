@@ -15,7 +15,5 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
-    Route::get('/dashboard', function () {
-        return view('dashboard', ['user' => auth()->user()->load('roles', 'primaryRole')]);
-    })->name('dashboard');
+    Route::get('/dashboard', \App\Modules\Dashboard\Http\Controllers\DashboardController::class)->name('dashboard');
 });

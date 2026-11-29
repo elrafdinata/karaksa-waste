@@ -121,20 +121,21 @@ class PermissionSeeder extends Seeder
                 'residue.view', 'residue.export',
                 'finance.view', 'finance.export',
                 'partnership.view', 'partnership.export',
-                'inventory.view', 'inventory.export',
+                'inventory.view', 'inventory.create', 'inventory.edit', 'inventory.approve', 'inventory.export',
                 'daily_logs.*',
                 'reports.*',
                 'documents.*',
                 'tickets.*',
                 'announcements.*',
                 'help_center.*',
-                'reviews.view', 'reviews.manage',
+                'reviews.view', 'reviews.create', 'reviews.manage',
                 'facilities_map.*',
                 'notifications.*',
             ],
 
             'petugas_pemilahan' => [
                 ...self::COMMON,
+                'tickets.view', 'tickets.create', 'tickets.edit',
                 'sorting.view', 'sorting.create', 'sorting.edit',
                 'customers.view',
                 'daily_logs.view', 'daily_logs.create',
@@ -142,6 +143,8 @@ class PermissionSeeder extends Seeder
 
             'petugas_bank_sampah' => [
                 ...self::COMMON,
+                'reviews.create',
+                'tickets.view', 'tickets.create', 'tickets.edit',
                 'customers.view', 'customers.create', 'customers.edit',
                 'waste_bank.view', 'waste_bank.create', 'waste_bank.edit', 'waste_bank.submit',
                 'sorting.view',
@@ -150,6 +153,7 @@ class PermissionSeeder extends Seeder
 
             'operator_maggot' => [
                 ...self::COMMON,
+                'tickets.view', 'tickets.create', 'tickets.edit',
                 'maggot.view', 'maggot.create', 'maggot.edit',
                 'sorting.view', 'catfish.view', 'inventory.view',
                 'daily_logs.view', 'daily_logs.create',
@@ -157,6 +161,7 @@ class PermissionSeeder extends Seeder
 
             'operator_lele' => [
                 ...self::COMMON,
+                'tickets.view', 'tickets.create', 'tickets.edit',
                 'catfish.view', 'catfish.create', 'catfish.edit',
                 'maggot.view', 'inventory.view',
                 'daily_logs.view', 'daily_logs.create',
@@ -164,6 +169,7 @@ class PermissionSeeder extends Seeder
 
             'petugas_residu' => [
                 ...self::COMMON,
+                'tickets.view', 'tickets.create', 'tickets.edit',
                 'residue.view', 'residue.create', 'residue.edit',
                 'sorting.view',
                 'daily_logs.view', 'daily_logs.create',
@@ -171,6 +177,7 @@ class PermissionSeeder extends Seeder
 
             'bendahara' => [
                 ...self::COMMON,
+                'tickets.view', 'tickets.create', 'tickets.edit',
                 'finance.*',
                 'waste_bank.view', 'waste_bank.approve', 'waste_bank.reject', 'waste_bank.export',
                 'partnership.view', 'partnership.export',
@@ -182,6 +189,7 @@ class PermissionSeeder extends Seeder
 
             'petugas_kemitraan' => [
                 ...self::COMMON,
+                'tickets.view', 'tickets.create', 'tickets.edit',
                 'partnership.view', 'partnership.create', 'partnership.edit', 'partnership.submit', 'partnership.export',
                 'inventory.view',
                 'documents.view', 'documents.create', 'documents.edit',

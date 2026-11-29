@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Support\ApiResponse;
 use App\Modules\IdentityAccess\Http\Middleware\EnsureApiAccess;
 use Illuminate\Auth\AuthenticationException;
@@ -18,6 +19,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->append(SecurityHeaders::class);
+
         $middleware->alias([
             'api.access' => EnsureApiAccess::class,
         ]);

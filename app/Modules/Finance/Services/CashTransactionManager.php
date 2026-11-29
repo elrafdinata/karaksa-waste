@@ -27,11 +27,26 @@ class CashTransactionManager
         private CashLedger $ledger,
         private AuditLogger $audit,
         private PeriodGuard $periods,
+        private \App\Modules\Notifications\Services\Notifier $notifier,
     ) {
     }
 
     /** @param array{cash_account_id: int, category_id: int, amount: string|float, occurred_on: string, description: string, counterparty?: ?string, payment_reference?: ?string} $data */
     public function request(User $actor, array $data, string $key): CashTransaction
+    {
+        $result = $this->performRequest($actor, $data, $key);
+
+        if ($result->wasRecentlyCreated) {
+            $this->notifier->toPermission('finance.approve', 'finance', __('Transaksi kas :code menunggu persetujuan', ['code' => $result->transaction_code]), [
+                'body' => $result->description.' · Rp '.number_format((float) $result->amount, 0, ',', '.'), 'url' => route('finance.transactions.index', [], false),
+                'exclude' => $actor, 'group_key' => 'cash-pending', 'source_type' => 'cash_transaction', 'source_id' => $result->id,
+            ]);
+        }
+
+        return $result;
+    }
+
+    private function performRequest(User $actor, array $data, string $key): CashTransaction
     {
         if ($existing = CashTransaction::where('idempotency_key', $key)->first()) {
             return $existing;
@@ -93,6 +108,15 @@ class CashTransactionManager
 
     public function approve(User $actor, CashTransaction $transaction): CashTransaction
     {
+        $result = $this->performApprove($actor, $transaction);
+
+        $this->tell($result->created_by, $actor, $result, __('Transaksi kas :code disetujui', ['code' => $result->transaction_code]));
+
+        return $result;
+    }
+
+    private function performApprove(User $actor, CashTransaction $transaction): CashTransaction
+    {
         return DB::transaction(function () use ($actor, $transaction) {
             $transaction = $this->lock($transaction);
 
@@ -140,6 +164,15 @@ class CashTransactionManager
     }
 
     public function reject(User $actor, CashTransaction $transaction, string $reason): CashTransaction
+    {
+        $result = $this->performReject($actor, $transaction, $reason);
+
+        $this->tell($result->created_by, $actor, $result, __('Transaksi kas :code ditolak', ['code' => $result->transaction_code]), $reason, 'warning');
+
+        return $result;
+    }
+
+    private function performReject(User $actor, CashTransaction $transaction, string $reason): CashTransaction
     {
         return $this->close($actor, $transaction, $reason, 'rejected', 'cash_transaction.rejected',
             __('Hanya transaksi yang menunggu persetujuan yang dapat ditolak.'));
@@ -268,5 +301,17 @@ class CashTransactionManager
     private function fail(string $message): never
     {
         throw ValidationException::withMessages(['transaction' => [$message]]);
+    }
+
+    private function tell(?int $userId, User $actor, CashTransaction $t, string $title, ?string $body = null, string $priority = 'info'): void
+    {
+        if (! $userId || (int) $userId === (int) $actor->id) {
+            return;
+        }
+
+        $this->notifier->toUsers(User::whereKey($userId)->get(), 'finance', $title, [
+            'body' => $body, 'priority' => $priority, 'url' => route('finance.transactions.index', [], false),
+            'source_type' => 'cash_transaction', 'source_id' => $t->id,
+        ]);
     }
 }

@@ -47,6 +47,17 @@ return [
             'report' => false,
         ],
 
+        // Arsip digital: disk PRIVAT. Tidak ada URL publik; file hanya keluar lewat controller yang memeriksa izin.
+        // Pindah ke cloud nanti cukup mengganti ARCHIVE_DISK (mis. ke disk s3) tanpa mengubah kode.
+        'archive' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/archive'),
+            'visibility' => 'private',
+            'serve' => false,
+            'throw' => true,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

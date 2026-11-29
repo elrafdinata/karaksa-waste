@@ -11,6 +11,7 @@
             ['maggot', __('Kredit maggot'), __('Kredit non-tunai nasabah, bukan uang')],
             ['stock', __('Stok maggot'), __('Stok fisik menurut buku pergerakan')],
             ['fund', __('Dana mitra'), __('Sumber dana dikurangi penggunaan; terpisah dari saldo kas')],
+            ['inventory', __('Persediaan umum'), __('Stok per lokasi menurut buku pergerakan inventaris')],
         ];
     @endphp
 

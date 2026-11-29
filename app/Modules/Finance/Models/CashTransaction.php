@@ -87,6 +87,7 @@ class CashTransaction extends Model
             'fish_sale' => __('Penjualan lele'),
             'bank_payout' => __('Pembayaran Bank Sampah'),
             'partner_support' => __('Dukungan mitra'),
+            'purchase' => __('Pembelian pengadaan'),
             default => __('Manual'),
         };
     }

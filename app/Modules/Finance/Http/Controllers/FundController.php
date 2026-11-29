@@ -102,7 +102,7 @@ class FundController
             'transfers' => FundTransfer::with(['from', 'to', 'requester'])->where('fund_source_id', $source->id)->orderByDesc('id')->get(),
             'allocated' => $this->manager->money($this->manager->allocatedCents($source)),
             'unallocated' => $this->manager->money($this->manager->unallocatedCents($source)),
-            'eligible' => CashTransaction::where('direction', 'out')->where('status', 'posted')->whereNull('source_type')
+            'eligible' => CashTransaction::where('direction', 'out')->where('status', 'posted')->where(fn ($w) => $w->whereNull('source_type')->orWhere('source_type', 'purchase'))
                 ->whereNotIn('id', $usedTx)->orderByDesc('id')->limit(100)->get(),
             'modules' => Partnership::modules(),
             'idempotencyKey' => (string) Str::uuid(),

@@ -53,3 +53,826 @@
 [x-cloak] {
     display: none !important;
 }
+
+/* ==========================================================================
+ * Fase 12 / U1 - fondasi tampilan: gerak halus, umpan balik, kenyamanan.
+ * Hanya gaya; tidak mengubah logika. Semua gerak dimatikan bila pengguna
+ * memilih "kurangi gerakan" di perangkatnya (lihat blok paling bawah).
+ * ========================================================================== */
+:root {
+    --kw-shadow-soft: 0 1px 2px rgb(59 50 44 / 0.06), 0 4px 14px rgb(59 50 44 / 0.06);
+    --kw-shadow-lift: 0 2px 4px rgb(59 50 44 / 0.08), 0 10px 26px rgb(59 50 44 / 0.12);
+    --kw-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark {
+    --kw-shadow-soft: 0 1px 2px rgb(0 0 0 / 0.35), 0 4px 14px rgb(0 0 0 / 0.25);
+    --kw-shadow-lift: 0 2px 4px rgb(0 0 0 / 0.4), 0 10px 26px rgb(0 0 0 / 0.4);
+}
+
+html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+    background: var(--kw-brand-soft);
+    color: var(--kw-ink);
+}
+
+/* Fokus keyboard yang jelas untuk semua elemen interaktif */
+:where(a, button, summary, [role="button"]):focus-visible {
+    outline: 2px solid var(--kw-brand);
+    outline-offset: 2px;
+}
+
+/* Bilah gulir tipis dan senada */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--kw-line) transparent;
+}
+
+/* Halaman masuk dengan lembut */
+@keyframes kw-rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+main {
+    animation: kw-rise 0.28s var(--kw-ease) backwards;
+}
+
+/* Kartu yang bisa diklik terangkat sedikit saat disorot */
+main a.rounded-2xl,
+main a.rounded-xl.border {
+    transition: transform 0.18s var(--kw-ease), box-shadow 0.18s var(--kw-ease), background-color 0.15s;
+}
+
+main a.rounded-2xl:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--kw-shadow-lift);
+}
+
+main a.rounded-2xl:active {
+    transform: translateY(0);
+    box-shadow: var(--kw-shadow-soft);
+}
+
+/* Panel dan kartu diam mendapat bayangan tipis agar terasa berlapis */
+main .rounded-2xl.border {
+    box-shadow: var(--kw-shadow-soft);
+}
+
+/* Tombol: tekan terasa, transisi halus */
+button,
+a[class*="bg-brand"],
+a[class*="border-line"] {
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s, transform 0.12s var(--kw-ease), box-shadow 0.15s;
+}
+
+button:not(:disabled):active,
+a[class*="bg-brand"]:active {
+    transform: scale(0.97);
+}
+
+button:disabled {
+    cursor: not-allowed;
+}
+
+/* Isian: transisi fokus dan penanda salah isi setelah pengguna menyentuhnya */
+input, select, textarea {
+    transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+}
+
+input:user-invalid,
+select:user-invalid,
+textarea:user-invalid {
+    border-color: #dc2626;
+    box-shadow: 0 0 0 3px rgb(220 38 38 / 0.15);
+}
+
+/* Tabel: baris disorot saat kursor lewat */
+main table tbody tr {
+    transition: background-color 0.12s;
+}
+
+main table tbody tr:hover {
+    background: color-mix(in srgb, var(--kw-brand-soft) 55%, transparent);
+}
+
+/* Lencana status berdenyut halus bila diberi class kw-pulse */
+@keyframes kw-pulse-ring {
+    0%   { box-shadow: 0 0 0 0 rgb(220 38 38 / 0.45); }
+    70%  { box-shadow: 0 0 0 6px rgb(220 38 38 / 0); }
+    100% { box-shadow: 0 0 0 0 rgb(220 38 38 / 0); }
+}
+
+.kw-pulse {
+    animation: kw-pulse-ring 1.8s infinite;
+}
+
+/* Bilah progres tipis di atas layar saat pindah halaman */
+#kw-progress {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 70;
+    height: 3px;
+    width: 100%;
+    transform: scaleX(0);
+    transform-origin: left;
+    background: linear-gradient(90deg, var(--kw-brand), var(--kw-brand-hover));
+    opacity: 0;
+    pointer-events: none;
+}
+
+#kw-progress.is-active {
+    opacity: 1;
+    transform: scaleX(0.82);
+    transition: transform 8s cubic-bezier(0.1, 0.6, 0.2, 1), opacity 0.2s;
+}
+
+#kw-progress.is-done {
+    opacity: 0;
+    transform: scaleX(1);
+    transition: transform 0.2s, opacity 0.35s 0.2s;
+}
+
+/* Tombol sedang memproses: putar kecil dan tahan klik ganda */
+@keyframes kw-spin {
+    to { transform: rotate(360deg); }
+}
+
+button.kw-busy,
+input[type="submit"].kw-busy {
+    position: relative;
+    opacity: 0.75;
+    pointer-events: none;
+}
+
+button.kw-busy::after {
+    content: "";
+    display: inline-block;
+    width: 0.9em;
+    height: 0.9em;
+    margin-left: 0.5em;
+    vertical-align: -0.12em;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 9999px;
+    animation: kw-spin 0.7s linear infinite;
+}
+
+/* Toast (pesan sukses/galat/peringatan) */
+@keyframes kw-toast-in {
+    from { opacity: 0; transform: translateY(-10px) scale(0.98); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes kw-toast-out {
+    to { opacity: 0; transform: translateY(-6px) scale(0.98); }
+}
+
+.kw-toast {
+    animation: kw-toast-in 0.24s var(--kw-ease) both;
+}
+
+.kw-toast.is-leaving {
+    animation: kw-toast-out 0.2s ease-in both;
+}
+
+/* Getar singkat untuk kotak galat agar tidak terlewat */
+@keyframes kw-shake {
+    10%, 90% { transform: translateX(-1px); }
+    20%, 80% { transform: translateX(2px); }
+    30%, 50%, 70% { transform: translateX(-4px); }
+    40%, 60% { transform: translateX(4px); }
+}
+
+.kw-shake {
+    animation: kw-shake 0.5s;
+}
+
+/* Kerangka pemuat (skeleton) untuk area yang dimuat belakangan */
+@keyframes kw-shimmer {
+    from { background-position: 200% 0; }
+    to   { background-position: -200% 0; }
+}
+
+.kw-skeleton {
+    border-radius: 0.75rem;
+    background: linear-gradient(90deg, var(--kw-line) 25%, var(--kw-brand-soft) 50%, var(--kw-line) 75%);
+    background-size: 200% 100%;
+    animation: kw-shimmer 1.4s linear infinite;
+    color: transparent;
+}
+
+/* Perpindahan tema terang/gelap tidak berkedip kasar */
+html.kw-theme-anim,
+html.kw-theme-anim *,
+html.kw-theme-anim *::before,
+html.kw-theme-anim *::after {
+    transition: background-color 0.25s, border-color 0.25s, color 0.25s !important;
+}
+
+/* Cetak: buang hiasan */
+@media print {
+    #kw-progress, .kw-toast, aside, header { display: none !important; }
+    main { animation: none; }
+}
+
+/* Hormati pengaturan "kurangi gerakan" perangkat */
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* ==========================================================================
+ * Fase 12 / U2 - navigasi dan dashboard bertema bank sampah.
+ * ========================================================================== */
+:root {
+    --kw-hero-from: #5f6b3a;
+    --kw-hero-to: #7d8b4b;
+    --kw-hero-text: #fffdf8;
+}
+
+.dark {
+    --kw-hero-from: #323b1f;
+    --kw-hero-to: #4b5a2b;
+    --kw-hero-text: #efe8dc;
+}
+
+/* Logo bulat dengan daun */
+.kw-logo {
+    display: inline-flex;
+    height: 2.25rem;
+    width: 2.25rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, var(--kw-hero-to), var(--kw-hero-from));
+    color: var(--kw-hero-text);
+    box-shadow: 0 2px 8px rgb(95 107 58 / 0.35);
+}
+
+/* Menu samping */
+.kw-navgroup {
+    margin: 1.1rem 0.75rem 0.35rem;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--kw-muted);
+}
+
+.kw-navdivider {
+    margin: 0.75rem 0.5rem;
+    border-top: 1px solid var(--kw-line);
+}
+
+.kw-navlink {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.125rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: 0.75rem;
+    font-size: 0.875rem;
+    color: var(--kw-ink);
+    transition: background-color 0.15s, color 0.15s, transform 0.15s var(--kw-ease);
+}
+
+.kw-navlink svg {
+    color: var(--kw-muted);
+    transition: color 0.15s, transform 0.2s var(--kw-ease);
+}
+
+.kw-navlink:hover {
+    background: var(--kw-brand-soft);
+}
+
+.kw-navlink:hover svg {
+    color: var(--kw-brand);
+    transform: scale(1.1);
+}
+
+.kw-navlink.is-active {
+    background: var(--kw-brand-soft);
+    font-weight: 600;
+}
+
+.kw-navlink.is-active svg {
+    color: var(--kw-brand);
+}
+
+.kw-navlink.is-active::before {
+    content: "";
+    position: absolute;
+    left: -0.75rem;
+    top: 20%;
+    bottom: 20%;
+    width: 4px;
+    border-radius: 0 4px 4px 0;
+    background: var(--kw-brand);
+}
+
+/* Kartu kecil di dasar menu samping */
+.kw-sidefoot {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0.75rem;
+    padding: 0.85rem;
+    border-radius: 1rem;
+    background: var(--kw-brand-soft);
+    color: var(--kw-brand);
+}
+
+.kw-sidefoot p {
+    color: var(--kw-ink);
+}
+
+/* Sapaan dashboard */
+.kw-hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 1.25rem;
+    padding: 1.5rem;
+    color: var(--kw-hero-text);
+    background: linear-gradient(120deg, var(--kw-hero-from), var(--kw-hero-to));
+    box-shadow: var(--kw-shadow-lift);
+}
+
+@media (min-width: 640px) {
+    .kw-hero { padding: 2rem; }
+}
+
+.kw-hero::before,
+.kw-hero::after {
+    content: "";
+    position: absolute;
+    border-radius: 9999px;
+    pointer-events: none;
+    background: rgb(255 253 248 / 0.08);
+}
+
+.kw-hero::before { width: 14rem; height: 14rem; right: -4rem; top: -6rem; }
+.kw-hero::after  { width: 9rem;  height: 9rem;  right: 6rem; bottom: -5rem; }
+
+.kw-hero-leaf {
+    position: absolute;
+    right: 1.5rem;
+    bottom: 1rem;
+    width: 5.5rem;
+    height: 5.5rem;
+    opacity: 0.22;
+    transform: rotate(-12deg);
+    pointer-events: none;
+}
+
+.kw-hero .kw-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border-radius: 9999px;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.75rem;
+    background: rgb(255 253 248 / 0.16);
+    backdrop-filter: blur(4px);
+}
+
+.kw-hero .kw-hero-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border-radius: 0.75rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    background: var(--kw-hero-text);
+    color: var(--kw-hero-from);
+}
+
+.kw-hero .kw-hero-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgb(0 0 0 / 0.2);
+}
+
+/* Kartu ringkasan */
+.kw-stat {
+    position: relative;
+    overflow: hidden;
+    padding-top: 1.1rem;
+}
+
+.kw-stat::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--kw-brand), transparent);
+    opacity: 0.8;
+}
+
+.kw-stat .kw-stat-arrow {
+    position: absolute;
+    right: 0.9rem;
+    top: 0.9rem;
+    color: var(--kw-muted);
+    opacity: 0;
+    transform: translate(-4px, 4px);
+    transition: opacity 0.18s, transform 0.18s var(--kw-ease);
+}
+
+.kw-stat:hover .kw-stat-arrow {
+    opacity: 1;
+    transform: translate(0, 0);
+    color: var(--kw-brand);
+}
+
+/* Masuknya kartu bertahap (diatur lewat style="--i:n") */
+.kw-stagger > * {
+    animation: kw-rise 0.4s var(--kw-ease) backwards;
+    animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+/* Grafik batang */
+@keyframes kw-grow {
+    from { transform: scaleY(0); }
+    to   { transform: scaleY(1); }
+}
+
+.kw-chart {
+    background-image: repeating-linear-gradient(to top, transparent 0, transparent calc(25% - 1px), var(--kw-line) calc(25% - 1px), var(--kw-line) 25%);
+    border-bottom: 1px solid var(--kw-line);
+}
+
+.kw-bar {
+    transform-origin: bottom;
+    animation: kw-grow 0.7s var(--kw-ease) backwards;
+    animation-delay: calc(var(--i, 0) * 60ms + 150ms);
+    transition: filter 0.15s;
+}
+
+.kw-bar:hover {
+    filter: brightness(1.12);
+}
+
+.kw-bar-brand { background: linear-gradient(to top, var(--kw-brand), color-mix(in srgb, var(--kw-brand) 70%, white)); }
+.kw-bar-warn  { background: linear-gradient(to top, #d97706, #fbbf24); }
+
+/* Keadaan kosong */
+.kw-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1.5rem 1rem;
+    text-align: center;
+    color: var(--kw-muted);
+    font-size: 0.875rem;
+}
+
+.kw-empty svg {
+    height: 2.5rem;
+    width: 2.5rem;
+    color: var(--kw-brand);
+    opacity: 0.6;
+}
+
+/* Lini masa aktivitas */
+.kw-timeline {
+    position: relative;
+    margin-top: 0.75rem;
+    padding-left: 1.1rem;
+}
+
+.kw-timeline::before {
+    content: "";
+    position: absolute;
+    left: 0.28rem;
+    top: 0.4rem;
+    bottom: 0.4rem;
+    width: 2px;
+    background: var(--kw-line);
+}
+
+.kw-timeline li {
+    position: relative;
+    padding: 0.4rem 0;
+}
+
+.kw-timeline li::before {
+    content: "";
+    position: absolute;
+    left: -1.1rem;
+    top: 0.85rem;
+    height: 0.6rem;
+    width: 0.6rem;
+    border-radius: 9999px;
+    background: var(--kw-surface);
+    border: 2px solid var(--kw-brand);
+}
+
+/* ==========================================================================
+ * Fase 12 / U3 - halaman masuk dan autentikasi.
+ * ========================================================================== */
+.kw-auth-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 3rem;
+    color: var(--kw-hero-text);
+    background:
+        radial-gradient(120% 90% at 0% 0%, rgb(255 253 248 / 0.10), transparent 60%),
+        linear-gradient(150deg, var(--kw-hero-from), var(--kw-hero-to));
+}
+
+.kw-auth-leaf {
+    position: absolute;
+    right: -4rem;
+    bottom: -3rem;
+    width: 30rem;
+    height: 30rem;
+    opacity: 0.12;
+    transform: rotate(-14deg);
+    pointer-events: none;
+}
+
+.kw-auth-orb {
+    position: absolute;
+    border-radius: 9999px;
+    background: rgb(255 253 248 / 0.07);
+    pointer-events: none;
+    animation: kw-float 9s ease-in-out infinite;
+}
+
+.kw-auth-orb-a { width: 16rem; height: 16rem; right: -5rem; top: -5rem; }
+.kw-auth-orb-b { width: 9rem; height: 9rem; left: 38%; bottom: 8%; animation-delay: -4s; }
+
+@keyframes kw-float {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-14px); }
+}
+
+.kw-logo-light {
+    background: rgb(255 253 248 / 0.18);
+    box-shadow: none;
+}
+
+.kw-auth-feature {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    animation: kw-rise 0.55s var(--kw-ease) backwards;
+    animation-delay: calc(var(--i, 0) * 120ms + 250ms);
+}
+
+.kw-auth-feature-icon {
+    display: inline-flex;
+    height: 2.5rem;
+    width: 2.5rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.85rem;
+    background: rgb(255 253 248 / 0.16);
+}
+
+.kw-auth-card {
+    animation: kw-rise 0.5s var(--kw-ease) backwards;
+}
+
+.kw-auth-badge {
+    display: inline-flex;
+    height: 3rem;
+    width: 3rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 1rem;
+    background: var(--kw-brand-soft);
+    color: var(--kw-brand);
+}
+
+/* Isian yang diisi otomatis browser tetap senada */
+input:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 1000px var(--kw-surface) inset;
+    -webkit-text-fill-color: var(--kw-ink);
+}
+
+/* Identitas KKN UNTARA Kelompok 30: logo emblem bulat */
+.kw-logo-img {
+    background: var(--kw-surface);
+    padding: 0;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgb(59 50 44 / 0.25);
+}
+
+.kw-identity {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.9rem 1rem;
+    border-radius: 1.1rem;
+    background: rgb(255 253 248 / 0.12);
+    backdrop-filter: blur(6px);
+    max-width: 26rem;
+}
+
+/* ==========================================================================
+ * Fase 12 / U4 - form, tabel, dan dialog di semua modul.
+ * Gaya global agar seluruh halaman ikut tanpa mengubah satu per satu.
+ * ========================================================================== */
+
+/* Kontrol bawaan browser (kalender, daftar pilihan) ikut tema */
+:root { color-scheme: light; }
+.dark { color-scheme: dark; }
+
+/* Isian teks, angka, tanggal, pilihan */
+main :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="hidden"], [type="submit"], [type="button"]), select, textarea) {
+    min-height: 2.6rem;
+    border-radius: 0.8rem;
+}
+
+main :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"]), select, textarea):hover:not(:focus):not(:disabled) {
+    border-color: color-mix(in srgb, var(--kw-brand) 45%, var(--kw-line));
+}
+
+main :where(input, select, textarea):disabled {
+    background: color-mix(in srgb, var(--kw-line) 35%, var(--kw-surface));
+    cursor: not-allowed;
+}
+
+main :where(input, select, textarea)::placeholder {
+    color: color-mix(in srgb, var(--kw-muted) 75%, transparent);
+}
+
+/* Pilihan (select) dengan panah sendiri */
+main select {
+    appearance: none;
+    padding-right: 2.2rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a6f66' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.7rem center;
+    background-size: 1.1rem;
+}
+
+/* Kotak centang dan pilihan bulat */
+main input[type="checkbox"],
+main input[type="radio"] {
+    width: 1.1rem;
+    height: 1.1rem;
+    accent-color: var(--kw-brand);
+    cursor: pointer;
+}
+
+/* Pilih berkas */
+main input[type="file"] {
+    max-width: 100%;
+    font-size: 0.875rem;
+    color: var(--kw-muted);
+}
+
+main input[type="file"]::file-selector-button {
+    margin-right: 0.75rem;
+    padding: 0.5rem 0.9rem;
+    border: 1px solid var(--kw-line);
+    border-radius: 0.7rem;
+    background: var(--kw-brand-soft);
+    color: var(--kw-ink);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s;
+}
+
+main input[type="file"]::file-selector-button:hover {
+    border-color: var(--kw-brand);
+}
+
+/* Penghitung karakter */
+.kw-counter {
+    margin-top: 0.25rem;
+    text-align: right;
+    font-size: 0.7rem;
+    color: var(--kw-muted);
+}
+
+.kw-counter.is-near {
+    color: #b45309;
+    font-weight: 600;
+}
+
+main textarea {
+    resize: vertical;
+    line-height: 1.5;
+}
+
+/* Tabel */
+main table {
+    border-collapse: separate;
+    border-spacing: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+main table thead th {
+    padding-top: 0.8rem;
+    padding-bottom: 0.8rem;
+    white-space: nowrap;
+    font-weight: 600;
+    background: color-mix(in srgb, var(--kw-brand-soft) 60%, var(--kw-surface));
+}
+
+main table thead th:first-child { border-top-left-radius: 1rem; }
+main table thead th:last-child  { border-top-right-radius: 1rem; }
+
+main table tbody tr:last-child td { border-bottom: 0; }
+
+main .overflow-x-auto {
+    scrollbar-gutter: stable;
+}
+
+/* Keadaan kosong yang sudah ada (kotak teks tengah) mendapat ikon daun */
+main .rounded-2xl.border.text-center.text-muted::before {
+    content: "";
+    display: block;
+    width: 2.6rem;
+    height: 2.6rem;
+    margin: 0 auto 0.6rem;
+    background: var(--kw-brand);
+    opacity: 0.55;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 19c0-8 5-14 14-14 0 9-6 14-14 14z'/%3E%3Cpath d='M5 19c3-5 6-8 10-10'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 19c0-8 5-14 14-14 0 9-6 14-14 14z'/%3E%3Cpath d='M5 19c3-5 6-8 10-10'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Dialog konfirmasi */
+@keyframes kw-dialog-in {
+    from { opacity: 0; transform: translateY(14px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes kw-fade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+.kw-dialog { animation: kw-dialog-in 0.22s var(--kw-ease) both; }
+.kw-backdrop { animation: kw-fade 0.2s ease-out both; backdrop-filter: blur(2px); }
+
+/* Layar sempit: isian nyaman disentuh dan tidak memicu zoom otomatis di iPhone */
+@media (max-width: 640px) {
+    main :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"]), select, textarea) {
+        min-height: 2.9rem;
+        font-size: 16px;
+    }
+}
+
+/* ==========================================================================
+ * Fase 12 / U5 - layar sempit dan aplikasi terpasang (PWA).
+ * ========================================================================== */
+
+/* Perangkat sentuh: tanpa efek angkat saat "hover" yang menempel */
+@media (hover: none) {
+    main a.rounded-2xl:hover {
+        transform: none;
+        box-shadow: var(--kw-shadow-soft);
+    }
+}
+
+/* Aplikasi terpasang (mode mandiri): rapikan tepi layar berponi dan gulir */
+@media (display-mode: standalone) {
+    header.sticky {
+        padding-top: env(safe-area-inset-top);
+        height: calc(4rem + env(safe-area-inset-top));
+    }
+
+    body {
+        overscroll-behavior-x: none;
+        -webkit-user-select: none;
+        user-select: none;
+    }
+
+    main input, main textarea, main select, main [contenteditable] {
+        -webkit-user-select: text;
+        user-select: text;
+    }
+}
+
+/* Layar sangat sempit: kartu dan ruang lebih rapat */
+@media (max-width: 380px) {
+    .kw-hero { padding: 1.1rem; }
+    .kw-hero h2 { font-size: 1.35rem; }
+}
+
+/* Kartu kecil di dasar menu samping: hormati kelas lg:hidden (aturan tak berlapis di atas mengalahkannya) */
+@media (min-width: 1024px) {
+    .kw-sidefoot.lg\:hidden {
+        display: none;
+    }
+}

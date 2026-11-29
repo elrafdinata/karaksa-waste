@@ -96,7 +96,7 @@ class AuthController extends Controller
     {
         $user = $request->user();
 
-        if (! $user->tokenCan('two-factor')) {
+        if (! $this->isTwoFactorToken($request)) {
             return ApiResponse::error('Token ini tidak dapat dipakai untuk verifikasi.', 403, 'forbidden');
         }
 
@@ -133,7 +133,7 @@ class AuthController extends Controller
     {
         $user = $request->user();
 
-        if (! $user->tokenCan('two-factor')) {
+        if (! $this->isTwoFactorToken($request)) {
             return ApiResponse::error('Token ini tidak dapat dipakai untuk verifikasi.', 403, 'forbidden');
         }
 
@@ -215,6 +215,17 @@ class AuthController extends Controller
         ]);
 
         return ApiResponse::ok(null, 'Password berhasil diubah.');
+    }
+
+    /**
+     * Hanya token sementara hasil login yang boleh dipakai di sini. tokenCan() tidak cukup
+     * karena token penuh berkemampuan "*" dianggap boleh melakukan semuanya.
+     */
+    private function isTwoFactorToken(Request $request): bool
+    {
+        $token = $request->user()?->currentAccessToken();
+
+        return $token !== null && in_array('two-factor', (array) $token->abilities, true) && ! in_array('*', (array) $token->abilities, true);
     }
 
     private function issueFullToken(User $user, string $deviceName, bool $viaTwoFactor = false): JsonResponse

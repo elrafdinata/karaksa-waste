@@ -21,6 +21,7 @@ class FinanceSeeder extends Seeder
             ['PENJ_LELE', 'Penjualan lele', 'in', true],
             ['BANTUAN_MITRA', 'Bantuan dan dukungan mitra (dana)', 'in', true],
             ['PAYOUT_BANK', 'Pembayaran penarikan Bank Sampah', 'out', true],
+            ['PENGADAAN', 'Pembelian pengadaan barang', 'out', true],
             ['MASUK_LAIN', 'Penerimaan lain-lain', 'in', false],
             ['OPERASIONAL', 'Biaya operasional', 'out', false],
             ['KELUAR_LAIN', 'Pengeluaran lain-lain', 'out', false],

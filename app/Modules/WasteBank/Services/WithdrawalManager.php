@@ -27,6 +27,7 @@ class WithdrawalManager
         private CodeSequence $codes,
         private BankLedger $ledger,
         private AuditLogger $audit,
+        private \App\Modules\Notifications\Services\Notifier $notifier,
     ) {
     }
 
@@ -48,6 +49,20 @@ class WithdrawalManager
     }
 
     public function request(User $actor, Customer $customer, string|float $amount, string $key, ?string $note): BankWithdrawal
+    {
+        $result = $this->performRequest($actor, $customer, $amount, $key, $note);
+
+        if ($result->wasRecentlyCreated) {
+            $this->notifier->toPermission('waste_bank.approve', 'waste_bank', __('Permintaan penarikan :code', ['code' => $result->request_code]), [
+                'body' => 'Rp '.number_format((float) $result->amount, 0, ',', '.'), 'url' => route('bank.withdrawals.show', $result->id, false),
+                'exclude' => $actor, 'group_key' => 'withdrawal-new', 'source_type' => 'bank_withdrawal', 'source_id' => $result->id,
+            ]);
+        }
+
+        return $result;
+    }
+
+    private function performRequest(User $actor, Customer $customer, string|float $amount, string $key, ?string $note): BankWithdrawal
     {
         if ($existing = BankWithdrawal::where('idempotency_key', $key)->first()) {
             return $existing;
@@ -103,6 +118,15 @@ class WithdrawalManager
 
     public function approve(User $actor, BankWithdrawal $withdrawal): BankWithdrawal
     {
+        $result = $this->performApprove($actor, $withdrawal);
+
+        $this->tell($result->requested_by, $actor, $result, __('Penarikan :code disetujui', ['code' => $result->request_code]), __('Menunggu pembayaran.'));
+
+        return $result;
+    }
+
+    private function performApprove(User $actor, BankWithdrawal $withdrawal): BankWithdrawal
+    {
         return DB::transaction(function () use ($actor, $withdrawal) {
             $withdrawal = $this->lock($withdrawal);
 
@@ -140,6 +164,15 @@ class WithdrawalManager
 
     public function reject(User $actor, BankWithdrawal $withdrawal, string $reason): BankWithdrawal
     {
+        $result = $this->performReject($actor, $withdrawal, $reason);
+
+        $this->tell($result->requested_by, $actor, $result, __('Penarikan :code ditolak', ['code' => $result->request_code]), $reason, 'warning');
+
+        return $result;
+    }
+
+    private function performReject(User $actor, BankWithdrawal $withdrawal, string $reason): BankWithdrawal
+    {
         return $this->close($actor, $withdrawal, $reason, ['pending'], 'rejected', 'bank_withdrawal.rejected',
             __('Hanya permintaan yang menunggu persetujuan yang dapat ditolak.'));
     }
@@ -152,6 +185,15 @@ class WithdrawalManager
 
     /** Pembayaran: satu-satunya langkah yang mengurangi saldo (debit buku besar). */
     public function pay(User $actor, BankWithdrawal $withdrawal, string $reference): BankWithdrawal
+    {
+        $result = $this->performPay($actor, $withdrawal, $reference);
+
+        $this->tell($result->requested_by, $actor, $result, __('Penarikan :code sudah dibayar', ['code' => $result->request_code]));
+
+        return $result;
+    }
+
+    private function performPay(User $actor, BankWithdrawal $withdrawal, string $reference): BankWithdrawal
     {
         return DB::transaction(function () use ($actor, $withdrawal, $reference) {
             $withdrawal = $this->lock($withdrawal);
@@ -270,5 +312,17 @@ class WithdrawalManager
     private function fail(string $message): never
     {
         throw ValidationException::withMessages(['withdrawal' => [$message]]);
+    }
+
+    private function tell(?int $userId, User $actor, BankWithdrawal $w, string $title, ?string $body = null, string $priority = 'info'): void
+    {
+        if (! $userId || (int) $userId === (int) $actor->id) {
+            return;
+        }
+
+        $this->notifier->toUsers(User::whereKey($userId)->get(), 'waste_bank', $title, [
+            'body' => $body, 'priority' => $priority, 'url' => route('bank.withdrawals.show', $w->id, false),
+            'source_type' => 'bank_withdrawal', 'source_id' => $w->id,
+        ]);
     }
 }

@@ -5,6 +5,8 @@ namespace App\Modules\Finance\Services;
 use App\Modules\Customer\Models\Customer;
 use App\Modules\Finance\Models\CashAccount;
 use App\Modules\Finance\Models\CashTransaction;
+use App\Modules\Inventory\Models\InventoryItem;
+use App\Modules\Inventory\Models\StockLocation;
 use App\Modules\OrganicMaggot\Models\MaggotBatch;
 use Illuminate\Support\Facades\DB;
 
@@ -25,14 +27,16 @@ class Reconciliation
         $maggot = $this->maggotCredit();
         $stock = $this->stock();
         $fund = $this->fund();
+        $inventory = $this->inventory();
 
         return [
-            'ok' => $cash['ok'] && $bank['ok'] && $maggot['ok'] && $stock['ok'] && $fund['ok'],
+            'ok' => $cash['ok'] && $bank['ok'] && $maggot['ok'] && $stock['ok'] && $fund['ok'] && $inventory['ok'],
             'cash' => $cash,
             'bank' => $bank,
             'maggot' => $maggot,
             'stock' => $stock,
             'fund' => $fund,
+            'inventory' => $inventory,
             // Informasi saja: kas dikurangi kewajiban saldo nasabah. Bukan pemeriksaan lulus/gagal.
             'coverage' => number_format(((int) round($cash['cents']) - (int) round($bank['cents'])) / 100, 2, '.', ''),
         ];
@@ -133,6 +137,59 @@ class Reconciliation
         $figure = collect($perUnit)->map(fn ($milli, $unit) => $this->trim($milli / 1000).' '.$unit)->implode(' · ') ?: '0';
 
         return ['ok' => $issues === [], 'figure' => $figure, 'issues' => $issues];
+    }
+
+    /** @return array{ok: bool, figure: string, issues: list<array{label: string, expected: string, actual: string}>} */
+    private function inventory(): array
+    {
+        $issues = [];
+
+        $in = DB::table('inventory_movements')->whereNotNull('destination_location_id')
+            ->selectRaw('item_id, destination_location_id AS loc, SUM(quantity) AS total')->groupBy('item_id', 'destination_location_id')->get();
+        $out = DB::table('inventory_movements')->whereNotNull('source_location_id')
+            ->selectRaw('item_id, source_location_id AS loc, SUM(quantity) AS total')->groupBy('item_id', 'source_location_id')->get();
+
+        $expected = [];
+
+        foreach ($in as $r) {
+            $expected[$r->item_id.'-'.$r->loc] = ($expected[$r->item_id.'-'.$r->loc] ?? 0) + (int) round(((float) $r->total) * 1000);
+        }
+
+        foreach ($out as $r) {
+            $expected[$r->item_id.'-'.$r->loc] = ($expected[$r->item_id.'-'.$r->loc] ?? 0) - (int) round(((float) $r->total) * 1000);
+        }
+
+        $actual = [];
+        $withStock = [];
+
+        foreach (DB::table('inventory_stocks')->get() as $r) {
+            $milli = (int) round(((float) $r->quantity) * 1000);
+            $actual[$r->item_id.'-'.$r->location_id] = $milli;
+
+            if ($milli > 0) {
+                $withStock[$r->item_id] = true;
+            }
+        }
+
+        $items = InventoryItem::pluck('name', 'id');
+        $locations = StockLocation::pluck('name', 'id');
+
+        foreach (array_unique(array_merge(array_keys($expected), array_keys($actual))) as $key) {
+            [$itemId, $locId] = explode('-', $key);
+            $exp = $expected[$key] ?? 0;
+            $act = $actual[$key] ?? 0;
+            $label = ($items[$itemId] ?? '#'.$itemId).' / '.($locations[$locId] ?? '#'.$locId);
+
+            if ($exp !== $act && count($issues) < self::MAX_ISSUES) {
+                $issues[] = ['label' => $label, 'expected' => $this->trim($exp / 1000), 'actual' => $this->trim($act / 1000)];
+            }
+
+            if ($act < 0 && count($issues) < self::MAX_ISSUES) {
+                $issues[] = ['label' => $label.' ('.__('saldo negatif').')', 'expected' => '≥ 0', 'actual' => $this->trim($act / 1000)];
+            }
+        }
+
+        return ['ok' => $issues === [], 'figure' => count($withStock).' '.__('barang berstok'), 'issues' => $issues];
     }
 
     /** @return array{ok: bool, figure: string, issues: list<array{label: string, expected: string, actual: string}>} */

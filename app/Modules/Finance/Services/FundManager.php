@@ -259,8 +259,8 @@ class FundManager
                     $this->fail(__('Alokasi ini sudah dibatalkan.'));
                 }
 
-                if ($transaction->direction !== 'out' || $transaction->status !== 'posted' || $transaction->source_type !== null) {
-                    $this->fail(__('Hanya pengeluaran kas manual yang sudah tercatat yang dapat ditautkan ke dana.'));
+                if ($transaction->direction !== 'out' || $transaction->status !== 'posted' || ! in_array($transaction->source_type, [null, 'purchase'], true)) {
+                    $this->fail(__('Hanya pengeluaran kas manual atau pembelian pengadaan yang sudah tercatat yang dapat ditautkan ke dana.'));
                 }
 
                 if (FundUsage::where('cash_transaction_id', $transaction->id)->where('status', 'recorded')->exists()) {

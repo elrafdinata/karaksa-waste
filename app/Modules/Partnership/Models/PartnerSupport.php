@@ -5,6 +5,7 @@ namespace App\Modules\Partnership\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\DB;
 
 #[Fillable([
     'support_code',
@@ -56,6 +57,18 @@ class PartnerSupport extends Model
         return $this->status === 'cancelled' ? __('Dibatalkan') : __('Tercatat');
     }
 
+    /** Barang: menunggu, diterima sebagian, atau sudah masuk stok (penerimaan aktif di modul Inventaris). */
+    private function goodsFlowLabel(): string
+    {
+        $received = (float) DB::table('partner_goods_receipts')->where('support_id', $this->id)->where('status', 'recorded')->sum('quantity');
+
+        if ($received <= 0) {
+            return __('Menunggu inventaris (bukan kas)');
+        }
+
+        return $received + 0.0005 >= (float) $this->quantity ? __('Sudah masuk stok (bukan kas)') : __('Diterima sebagian ke stok (bukan kas)');
+    }
+
     /** Keterangan alur lanjutan menurut jenis dukungan. */
     public function flowLabel(): string
     {
@@ -65,7 +78,7 @@ class PartnerSupport extends Model
 
         return match ($this->kind) {
             'money' => $this->cash_transaction_id ? __('Sudah masuk buku kas') : __('Belum dicatat ke kas'),
-            'goods' => __('Menunggu inventaris (bukan kas)'),
+            'goods' => $this->goodsFlowLabel(),
             default => __('Nilai estimasi saja (bukan kas)'),
         };
     }
