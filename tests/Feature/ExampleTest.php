@@ -6,8 +6,8 @@ use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
-    public function test_halaman_awal_untuk_tamu_mengarah_ke_login(): void
+    public function test_halaman_awal_untuk_tamu_menampilkan_halaman_depan(): void
     {
-        $this->get('/')->assertRedirect(route('login'));
+        $this->get('/')->assertOk()->assertSee('KARAKSA WASTE');
     }
 }

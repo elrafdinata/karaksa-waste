@@ -21,4 +21,5 @@ return [
     App\Modules\Notifications\Providers\NotificationsServiceProvider::class,
     App\Modules\Search\Providers\SearchServiceProvider::class,
     App\Modules\Reports\Providers\ReportsServiceProvider::class,
+    App\Providers\AppGuardServiceProvider::class,
 ];

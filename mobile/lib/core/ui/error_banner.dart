@@ -40,9 +40,7 @@ class ErrorBanner extends StatelessWidget {
           if (isNetwork) ...[
             const SizedBox(height: 8),
             Text(
-              context.t(
-                'Pastikan HP dan PC terhubung ke Wi-Fi yang sama, server dijalankan dengan php artisan serve --host=0.0.0.0, dan alamat server benar.',
-              ),
+              context.t('Periksa koneksi internet dan alamat server, lalu coba lagi.'),
               style: TextStyle(color: scheme.onErrorContainer, fontSize: 13),
             ),
           ],

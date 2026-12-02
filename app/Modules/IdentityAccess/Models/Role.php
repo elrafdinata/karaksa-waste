@@ -8,6 +8,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Role extends Model
 {
+    /** Role berhak istimewa: hanya Super Admin yang boleh memberikan/mengelolanya (Spesifikasi 3.3 dan 3.4). */
+    public const PRIVILEGED_CODES = ['super_admin', 'admin_operasional', 'bendahara'];
+
     protected $fillable = [
         'code',
         'name',

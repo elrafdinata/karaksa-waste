@@ -16,19 +16,10 @@ class TwoFactorService
 
     public const MAX_ATTEMPTS = 5;
 
-    /** Role yang wajib 2FA (Spesifikasi 3.5). */
-    private const REQUIRED_ROLE_CODES = ['super_admin', 'admin_operasional', 'bendahara'];
-
+    /** Sejak 1 Des 2026 semua akun wajib 2FA lewat email pada setiap login. */
     public function isRequiredFor(User $user): bool
     {
-        if ($user->two_factor_enabled) {
-            return true;
-        }
-
-        // Kolom roles.requires_two_factor adalah sumber utama. Daftar kode tetap
-        // dipakai sebagai pengaman: salah satu cocok => 2FA wajib.
-        return $user->roles->contains('requires_two_factor', true)
-            || $user->roles->pluck('code')->intersect(self::REQUIRED_ROLE_CODES)->isNotEmpty();
+        return true;
     }
 
     /** Buat kode baru, matikan kode lama, kirim email. Mengembalikan false bila gagal kirim. */

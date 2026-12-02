@@ -94,7 +94,7 @@ class _ServerSettingsScreenState extends State<ServerSettingsScreen> {
               enableSuggestions: false,
               decoration: InputDecoration(
                 labelText: context.t('Alamat server'),
-                hintText: context.t('Contoh: http://192.168.1.10:8000'),
+                hintText: context.t('Contoh: https://app.karaksa30.my.id'),
                 border: const OutlineInputBorder(),
               ),
               validator: (v) => normalizeServerUrl(v ?? '') == null
@@ -106,6 +106,12 @@ class _ServerSettingsScreenState extends State<ServerSettingsScreen> {
           FilledButton(
             onPressed: _busy ? null : _saveAndTest,
             child: Text(_busy ? context.t('Mengecek...') : context.t('Simpan & uji koneksi')),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: _busy ? null : () => _controller.text = AppConfig.defaultServerUrl,
+            icon: const Icon(Icons.public),
+            label: Text(context.t('Pakai server resmi')),
           ),
           const SizedBox(height: 16),
           if (_okText != null)
@@ -121,7 +127,7 @@ class _ServerSettingsScreenState extends State<ServerSettingsScreen> {
           const SizedBox(height: 16),
           Text(
             context.t(
-              'Alamat server di HP berbeda dengan di PC. Pakai alamat IP PC di jaringan Wi-Fi (cek dengan ipconfig), bukan karaksa-waste.test atau 127.0.0.1.',
+              'Untuk memakai server di laptop sendiri, pakai alamat IP laptop di jaringan Wi-Fi (cek dengan ipconfig), bukan karaksa-waste.test atau 127.0.0.1.',
             ),
             style: Theme.of(context).textTheme.bodySmall,
           ),

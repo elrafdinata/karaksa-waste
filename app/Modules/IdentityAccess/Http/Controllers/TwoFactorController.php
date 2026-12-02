@@ -71,7 +71,7 @@ class TwoFactorController extends Controller
             'after' => ['two_factor' => true],
         ]);
 
-        return redirect()->intended(route('dashboard'));
+        return WelcomeController::after($request);
     }
 
     public function resend(Request $request): RedirectResponse

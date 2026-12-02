@@ -18,7 +18,7 @@ class UserManager
 
     /**
      * Role yang boleh diberikan oleh $actor.
-     * Role berhak istimewa (yang mewajibkan 2FA: Super Admin, Admin Operasional,
+     * Role berhak istimewa (Super Admin, Admin Operasional,
      * Bendahara) hanya boleh diberikan Super Admin (Spesifikasi 3.3 dan 3.4).
      *
      * @return Collection<int, Role>
@@ -29,7 +29,7 @@ class UserManager
 
         return $actor->hasRole('super_admin')
             ? $roles
-            : $roles->where('requires_two_factor', false)->values();
+            : $roles->reject(fn (Role $r) => in_array($r->code, Role::PRIVILEGED_CODES, true))->values();
     }
 
     /** Non-Super Admin tidak boleh mengelola akun yang memegang role berhak istimewa. */
@@ -39,7 +39,7 @@ class UserManager
             return true;
         }
 
-        return ! $target->roles->contains('requires_two_factor', true);
+        return $target->roles->pluck('code')->intersect(Role::PRIVILEGED_CODES)->isEmpty();
     }
 
     /** @param array{name:string,username:string,email:string,phone:?string,password:string,roles:array,primary_role_id:int|string} $data */

@@ -9,21 +9,21 @@ class RoleSeeder extends Seeder
 {
     /**
      * Aman dijalankan berulang kali (idempotent): memakai updateOrCreate berdasarkan code.
-     * 2FA wajib dan timeout sesi mengikuti Master Specification bagian 3.5 dan 3.6.
+     * Sejak 1 Des 2026 semua role wajib 2FA (email) dan sesi tidak aktif berakhir dalam 10 menit.
      */
     public function run(): void
     {
         $roles = [
-            ['super_admin', 'Super Admin', true, 15],
-            ['admin_operasional', 'Admin Operasional', true, 15],
-            ['petugas_pemilahan', 'Petugas Pemilahan', false, 30],
-            ['petugas_bank_sampah', 'Petugas Bank Sampah', false, 30],
-            ['operator_maggot', 'Operator Maggot', false, 30],
-            ['operator_lele', 'Operator Lele', false, 30],
-            ['petugas_residu', 'Petugas Residu', false, 30],
-            ['bendahara', 'Bendahara/Keuangan', true, 15],
-            ['petugas_kemitraan', 'Petugas Kemitraan', false, 30],
-            ['nasabah', 'Nasabah', false, 30],
+            ['super_admin', 'Super Admin', true, 10],
+            ['admin_operasional', 'Admin Operasional', true, 10],
+            ['petugas_pemilahan', 'Petugas Pemilahan', true, 10],
+            ['petugas_bank_sampah', 'Petugas Bank Sampah', true, 10],
+            ['operator_maggot', 'Operator Maggot', true, 10],
+            ['operator_lele', 'Operator Lele', true, 10],
+            ['petugas_residu', 'Petugas Residu', true, 10],
+            ['bendahara', 'Bendahara/Keuangan', true, 10],
+            ['petugas_kemitraan', 'Petugas Kemitraan', true, 10],
+            ['nasabah', 'Nasabah', true, 10],
         ];
 
         foreach ($roles as [$code, $name, $requiresTwoFactor, $timeout]) {

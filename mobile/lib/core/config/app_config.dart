@@ -1,9 +1,13 @@
 class AppConfig {
   static const appName = 'KARAKSA WASTE';
 
-  /// Alamat bawaan untuk emulator Android (10.0.2.2 = PC tempat emulator berjalan).
-  /// Di HP asli, ubah lewat layar Pengaturan server.
-  static const defaultServerUrl = 'http://10.0.2.2:8000';
+  /// Alamat bawaan: server produksi. Bisa diubah lewat layar Pengaturan server
+  /// (untuk uji lokal: http://10.0.2.2:8000 di emulator).
+  static const defaultServerUrl = 'https://app.karaksa30.my.id';
+
+  /// Versi aplikasi ini. Dinaikkan bersama pubspec.yaml oleh scripts/release-android.php.
+  static const appVersion = '1.2.7';
+  static const appBuild = 10;
 
   static const requestTimeout = Duration(seconds: 20);
 }

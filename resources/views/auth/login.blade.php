@@ -49,5 +49,16 @@
         </form>
 
         <p class="mt-5 text-center"><a href="{{ route('password.request') }}" class="text-sm text-muted underline-offset-2 hover:text-ink hover:underline">{{ __('Lupa password?') }}</a></p>
+
+        {{-- Unduh APK: hanya tampil di browser (bukan di dalam aplikasi) dan bila berkasnya sudah diunggah ke public/unduh --}}
+        @if (! str_contains((string) request()->userAgent(), 'KarakasaApp') && file_exists(public_path('unduh/karaksa-waste.apk')))
+            <div class="mt-5 border-t border-line pt-5">
+                <a href="{{ asset('unduh/karaksa-waste.apk') }}" download class="flex w-full items-center justify-center gap-2 rounded-xl border border-line bg-surface px-4 py-3 text-sm font-semibold hover:bg-brand-soft">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>
+                    {{ __('Unduh aplikasi Android') }}
+                </a>
+                <p class="mt-2 text-center text-xs text-muted">{{ __('Berkas APK untuk Android. Izinkan "instal dari sumber ini" saat diminta.') }}</p>
+            </div>
+        @endif
     </section>
 @endsection

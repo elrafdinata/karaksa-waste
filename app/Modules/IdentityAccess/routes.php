@@ -6,6 +6,7 @@ use App\Modules\IdentityAccess\Http\Controllers\PasswordResetController;
 use App\Modules\IdentityAccess\Http\Controllers\SessionController;
 use App\Modules\IdentityAccess\Http\Controllers\TwoFactorController;
 use App\Modules\IdentityAccess\Http\Controllers\UserController;
+use App\Modules\IdentityAccess\Http\Controllers\WelcomeController;
 use App\Modules\SystemAdministration\Http\Controllers\AuditLogController;
 use Illuminate\Support\Facades\Route;
 
@@ -17,6 +18,9 @@ Route::middleware(['web', 'guest'])->group(function () {
     Route::get('/reset-password/{token}', [PasswordResetController::class, 'showReset'])->name('password.reset');
     Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:10,1')->name('password.reset.store');
 });
+
+// Sambutan sesudah login (hanya untuk yang sudah masuk; tujuan ditentukan server).
+Route::middleware(['web', 'auth'])->get('/selamat-datang', [WelcomeController::class, 'show'])->name('welcome');
 
 Route::middleware(['web', 'auth'])->prefix('two-factor')->name('two-factor.')->group(function () {
     Route::get('/', [TwoFactorController::class, 'show'])->name('show');
@@ -48,3 +52,17 @@ Route::middleware(['web', 'auth'])->prefix('users')->name('users.')->group(funct
 // Log Audit (baca-saja). Berada di sini sementara karena SystemAdministration
 // belum punya ServiceProvider sendiri; boleh dipindah nanti tanpa mengubah URL.
 Route::middleware(['web', 'auth', 'can:audit.view'])->get('/audit-logs', [AuditLogController::class, 'index'])->name('audit.index');
+
+// Masuk otomatis dari aplikasi Android (tiket sekali pakai, 60 detik).
+Route::get('/app-login', [\App\Modules\IdentityAccess\Http\Controllers\AppLoginController::class, 'consume'])->middleware(['web', 'throttle:20,1'])->name('app.login');
+
+// Versi APK terbaru (publik, hanya-baca) untuk pemberitahuan pembaruan di aplikasi.
+Route::get('/api/v1/app/version', \App\Modules\IdentityAccess\Http\Controllers\AppVersionController::class)
+    ->middleware('throttle:60,1')->name('app.version');
+
+// Lupa password dari aplikasi Android: kode 6 digit lewat email (publik, dibatasi throttle).
+Route::prefix('api/v1/auth/forgot')->group(function () {
+    Route::post('/', [\App\Modules\IdentityAccess\Http\Controllers\Api\V1\PasswordResetController::class, 'forgot'])->middleware('throttle:5,1')->name('api.v1.auth.forgot');
+    Route::post('/verify', [\App\Modules\IdentityAccess\Http\Controllers\Api\V1\PasswordResetController::class, 'verify'])->middleware('throttle:10,1')->name('api.v1.auth.forgot.verify');
+    Route::post('/reset', [\App\Modules\IdentityAccess\Http\Controllers\Api\V1\PasswordResetController::class, 'reset'])->middleware('throttle:10,1')->name('api.v1.auth.forgot.reset');
+});

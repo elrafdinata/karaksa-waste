@@ -1,58 +1,100 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# KARAKSA WASTE
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sistem manajemen **Bank Sampah, Maggot (BSF), dan Budidaya Lele** untuk Desa Kadu Agung, dibangun dalam program
+**KKN UNTARA Kelompok 30** (Universitas Tangerang Raya, 2026).
 
-## About Laravel
+Satu basis data dan satu aturan bisnis dipakai bersama oleh **panel web (Laravel)** dan **aplikasi Android (Flutter)**.
+Alamat utama web hanya berisi profil aplikasi, toko stok, dan unduhan APK; **masuk sistem hanya lewat aplikasi Android**.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+> Siklus yang dikelola: sampah organik dari nasabah → pakan maggot → pakan lele → hasil panen dijual → masuk kas.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+<!--
+Tambahkan tangkapan layar di docs/screenshots lalu tampilkan di sini, misalnya:
+![Dashboard](docs/screenshots/dashboard.png)
+-->
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Fitur
 
-## Learning Laravel
+| Area | Isi |
+|---|---|
+| **Bank sampah** | Nasabah, setoran sampah, pemilahan, rekening/saldo nasabah, penarikan |
+| **Maggot** | Batch, panen, stok fisik per batch (buku pergerakan), penjualan, penebusan, pakan lele |
+| **Lele** | Kolam, penebaran, panen, penjualan (dibatasi sisa hasil panen) |
+| **Keuangan** | Kas, rekonsiliasi, laporan keuangan, kemitraan dan dana |
+| **Inventaris** | Barang, lokasi, mutasi stok, pengadaan, stok opname |
+| **Operasional** | Log harian, pengumuman, tiket, arsip digital, pusat bantuan, peta fasilitas, evaluasi layanan |
+| **Laporan** | Operasional, keuangan, kemitraan, dana, inventaris, audit; ekspor PDF dan Excel |
+| **Toko publik** (`/toko`) | Stok lele dan maggot langsung dari data aplikasi (diperbarui otomatis), pesanan lewat WhatsApp pengurus |
+| **Landing publik** (`/`) | Profil aplikasi, angka dampak dan penjualan agregat (tanpa data pribadi), unduh APK |
+| **Aplikasi Android** | Login dengan kode verifikasi email, lupa password lewat kode email, pembaruan otomatis, izin yang dijelaskan dulu |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Keamanan
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- Login hanya lewat aplikasi; **2FA kode email untuk semua role**; kode 6 digit, sekali pakai, maksimal 5 kali salah.
+- **Lupa password** di aplikasi: email → kode → password baru; semua sesi lama dicabut setelah ganti.
+- Sesi otomatis berakhir setelah **10 menit tanpa aktivitas**; polling lonceng tidak dihitung sebagai aktivitas.
+- Hak akses per role/izin modul; semua rute dijaga oleh tes otomatis (`RouteProtectionTest`).
+- Log audit untuk tindakan penting; data pembeli tidak pernah tampil di halaman publik.
+- APK versi lama diblokir server (`min_build`) sampai diperbarui.
+- Kata sandi dan kode disimpan sebagai hash; tidak ada rahasia di repositori (lihat `scripts/cek-repo.php`).
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Teknologi
 
-## Agentic Development
+- **Backend:** Laravel 13 (PHP 8.3+), arsitektur modular di `app/Modules/*`, MySQL, Sanctum, DomPDF, PhpSpreadsheet
+- **Web:** Blade, Tailwind CSS 4, Alpine.js, Vite; PWA
+- **Mobile:** Flutter (Android), WebView untuk antarmuka web dengan masuk-otomatis lewat tiket sekali pakai
+- **Tes:** PHPUnit/Pest (150+ tes fitur dan keamanan), `flutter test`
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Struktur
 
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```
+app/Modules/        modul domain (WasteBank, OrganicMaggot, Catfish, Finance, Inventory, ...)
+app/Http, app/Support  lapisan bersama (middleware, ringkasan publik, stok toko)
+database/           migrasi dan seeder
+resources/, public/ tampilan, CSS/JS, landing dan toko
+mobile/             aplikasi Flutter
+scripts/            skrip bantu (rilis APK, paket hosting, pemeriksa repo)
+tests/              tes fitur, keamanan, dan render halaman
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Menjalankan secara lokal
 
-## Contributing
+```bash
+composer install
+cp .env.example .env && php artisan key:generate
+# atur DB_* di .env, lalu:
+php artisan migrate
+php artisan db:seed --class=RoleSeeder
+php artisan karaksa:create-super-admin
+npm install && npm run build
+php artisan serve
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Variabel penting di `.env`: `DB_*`, `MAIL_*` (kode verifikasi dikirim lewat email), `SHOP_WHATSAPP` (nomor WhatsApp untuk pesanan toko, format `62812...`).
 
-## Code of Conduct
+## Tes
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+php artisan test
+cd mobile && flutter analyze && flutter test
+```
 
-## Security Vulnerabilities
+Tes memakai basis data terpisah (`karaksa_waste_test`) dengan pengaman agar tidak menyentuh data asli.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Membangun APK dan merilis
 
-## License
+```bash
+php scripts/release-android.php <versi> <build> <min_build> "catatan"
+cd mobile && build-apk.cmd
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Hasilnya diunggah ke `public/unduh/` bersama `version.json`; aplikasi memeriksa pembaruan otomatis.
+
+## Pemasangan di hosting (cPanel)
+
+Aset dibuild di laptop (`scripts/paket-hosting.cmd` menghasilkan zip siap unggah), lalu di server:
+`unzip -o`, `php artisan migrate --force`, `php artisan optimize`. Tidak perlu Node di server.
+
+## Tim
+
+KKN UNTARA Kelompok 30, Desa Kadu Agung, 2026.

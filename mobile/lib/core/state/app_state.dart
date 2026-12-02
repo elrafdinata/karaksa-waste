@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../features/auth/auth_service.dart';
 import '../api/api_client.dart';
@@ -111,9 +112,19 @@ class AppState extends ChangeNotifier {
     mustChangePassword = false;
     unreadNotifications = 0;
     await tokens.clear();
+    await _clearWebSession();
     status = SessionStatus.signedOut;
     sessionNotice = notice;
     notifyListeners();
+  }
+
+  /// Menghapus sesi web (cookie) di dalam aplikasi agar tidak tertinggal di HP bersama.
+  Future<void> _clearWebSession() async {
+    try {
+      await WebViewCookieManager().clearCookies();
+    } catch (_) {
+      // Tanpa dukungan WebView (mis. saat tes) keluar tetap berjalan.
+    }
   }
 
   /// Keluar atas permintaan pengguna: cabut token di server (bila bisa), lalu hapus lokal.

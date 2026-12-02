@@ -16,6 +16,8 @@ Route::middleware(['web', 'auth'])->prefix('notifikasi')->group(function () {
         Route::get('/preferensi', [NotificationController::class, 'preferences'])->name('notifications.preferences');
         Route::post('/preferensi', [NotificationController::class, 'updatePreferences'])->name('notifications.preferences.update');
         Route::post('/baca-semua', [NotificationController::class, 'readAll'])->name('notifications.read_all');
+        Route::get('/ringkasan', [\App\Modules\Notifications\Http\Controllers\NotificationSummaryController::class, 'show'])
+            ->middleware('throttle:90,1')->name('notifications.summary');
         Route::get('/{id}/buka', [NotificationController::class, 'open'])->whereNumber('id')->name('notifications.open');
         Route::post('/{id}/baca', [NotificationController::class, 'read'])->whereNumber('id')->name('notifications.read');
     });

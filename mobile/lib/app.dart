@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'core/api/api_exception.dart';
 import 'core/config/app_config.dart';
 import 'core/state/app_state.dart';
-import 'core/ui/error_banner.dart';
+import 'core/ui/kw_art.dart';
+import 'core/update/update_checker.dart';
 import 'core/ui/theme.dart';
 import 'features/auth/change_password_screen.dart';
 import 'features/auth/login_screen.dart';
@@ -60,11 +61,21 @@ class _KarakasaAppState extends State<KarakasaApp> {
           theme: buildTheme(Brightness.light),
           darkTheme: buildTheme(Brightness.dark),
           themeMode: state.themeMode,
-          home: switch (state.status) {
-            SessionStatus.loading => const Scaffold(body: Center(child: CircularProgressIndicator())),
-            SessionStatus.signedOut => const LoginScreen(),
-            SessionStatus.signedIn => SignedInGate(app: state),
-          },
+          builder: (context, child) => UpdateChecker(
+            navigatorKey: _navigatorKey,
+            child: child ?? const SizedBox.shrink(),
+          ),
+          home: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 450),
+            child: KeyedSubtree(
+              key: ValueKey<SessionStatus>(state.status),
+              child: switch (state.status) {
+                SessionStatus.loading => const KwSplash(),
+                SessionStatus.signedOut => const LoginScreen(),
+                SessionStatus.signedIn => SignedInGate(app: state),
+              },
+            ),
+          ),
         ),
       ),
     );
@@ -121,26 +132,18 @@ class _SignedInGateState extends State<SignedInGate> {
       return const HomeShell();
     }
     if (_error != null) {
-      return Scaffold(
-        body: SafeArea(
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  ErrorBanner(error: _error!, onRetry: _load),
-                  const SizedBox(height: 12),
-                  TextButton(onPressed: app.logout, child: Text(context.t('Keluar'))),
-                ],
-              ),
-            ),
+      return KwErrorView(
+        message: _error!.firstMessage,
+        onRetry: _load,
+        actions: [
+          const SizedBox(height: 6),
+          TextButton(
+            onPressed: app.logout,
+            child: Text(context.t('Keluar'), style: const TextStyle(color: kwMuted)),
           ),
-        ),
+        ],
       );
     }
-    return Scaffold(
-      body: Center(child: _loading ? const CircularProgressIndicator() : const SizedBox.shrink()),
-    );
+    return KwSplash(message: _loading ? 'Memuat profil…' : 'Menyiapkan KARAKSA WASTE…');
   }
 }

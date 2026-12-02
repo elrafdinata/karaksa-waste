@@ -133,9 +133,11 @@ class PageRenderTest extends TestCase
         ];
     }
 
-    public function test_halaman_login_dan_halaman_galat_tampil(): void
+    public function test_halaman_depan_dan_halaman_galat_tampil(): void
     {
-        $this->get('/login')->assertOk()->assertSee('name="login"', false)->assertSee('name="password"', false);
+        // Login web ditutup: halaman depan dan halaman lupa password tetap tampil, /login dialihkan ke halaman depan.
+        $this->get('/')->assertOk();
+        $this->get('/login')->assertRedirect('/');
         $this->get('/forgot-password')->assertOk();
 
         $this->get('/halaman-yang-tidak-ada')->assertNotFound()->assertSee('404');

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Warna latar saat aplikasi baru dibuka (sebelum Flutter menggambar): hijau gelap KARAKSA. -->
+    <color name="kw_splash">#0B1A10</color>
+</resources>

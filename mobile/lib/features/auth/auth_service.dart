@@ -54,6 +54,31 @@ class AuthService {
     await _api.post('/auth/two-factor/resend', token: tempToken, expireSession: false);
   }
 
+  /// Minta kode reset ke email (jawaban server sengaja sama untuk email terdaftar maupun tidak).
+  Future<void> forgotPassword(String email) async {
+    await _api.post('/auth/forgot', authenticated: false, expireSession: false, body: {'email': email});
+  }
+
+  /// Menukar kode 6 digit dengan token reset.
+  Future<String> verifyResetCode(String email, String code) async {
+    final res = await _api.post('/auth/forgot/verify',
+        authenticated: false, expireSession: false, body: {'email': email, 'code': code});
+    final d = res.data;
+    if (d is! Map || d['reset_token'] == null) {
+      throw ApiException(ApiErrorKind.badResponse, 'Respons server tidak dikenali.');
+    }
+    return d['reset_token'].toString();
+  }
+
+  Future<void> resetPassword(String email, String resetToken, String password, String confirmation) async {
+    await _api.post('/auth/forgot/reset', authenticated: false, expireSession: false, body: {
+      'email': email,
+      'reset_token': resetToken,
+      'password': password,
+      'password_confirmation': confirmation,
+    });
+  }
+
   Future<UserProfile> me() async {
     final res = await _api.get('/me');
     final d = res.data;

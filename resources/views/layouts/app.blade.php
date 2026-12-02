@@ -32,6 +32,8 @@
     $displayName = $user->name ?: $user->username;
     $initial = mb_strtoupper(mb_substr($displayName, 0, 1));
     $timeoutSeconds = $user->sessionTimeoutMinutes() * 60;
+    // Dibuka dari aplikasi Android (WebView): tampilan tetap sama dengan web; hanya tombol Keluar diteruskan ke aplikasi.
+    $embedded = str_contains((string) request()->userAgent(), 'KarakasaApp');
 @endphp
 
 <div id="kw-progress" aria-hidden="true"></div>
@@ -260,7 +262,7 @@
                     @endcan
                     <a href="{{ route('password.change') }}" class="block rounded-xl px-3 py-2 text-sm hover:bg-brand-soft">{{ __('Ganti password') }}</a>
                     <a href="{{ route('sessions.index') }}" class="block rounded-xl px-3 py-2 text-sm hover:bg-brand-soft">{{ __('Sesi aktif') }}</a>
-                    <form method="POST" action="{{ url('/logout') }}">
+                    <form method="POST" action="{{ url('/logout') }}" @if ($embedded) onsubmit="if (window.KarakasaApp) { event.preventDefault(); var f = this; fetch(f.action, { method: 'POST', body: new FormData(f), credentials: 'same-origin' }).catch(function () {}).then(function () { window.KarakasaApp.postMessage('logout'); }); return false; }" @endif>
                         @csrf
                         <button type="submit" class="w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-brand-soft">{{ __('Keluar') }}</button>
                     </form>

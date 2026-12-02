@@ -32,6 +32,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::put('/auth/password', [AuthController::class, 'changePassword'])->name('auth.password');
 
             Route::get('/dashboard', DashboardApiController::class)->name('dashboard');
+            Route::post('/auth/web-ticket', [\App\Modules\IdentityAccess\Http\Controllers\AppLoginController::class, 'issue'])->middleware('throttle:10,1')->name('auth.web-ticket');
 
             Route::get('/notifications', [NotificationApiController::class, 'index'])->name('notifications.index');
             Route::get('/notifications/unread-count', [NotificationApiController::class, 'unreadCount'])->name('notifications.unread');

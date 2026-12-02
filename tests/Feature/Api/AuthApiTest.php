@@ -50,16 +50,23 @@ class AuthApiTest extends ApiTestCase
         $this->login($user->username)->assertStatus(401)->assertJsonPath('code', 'invalid_credentials');
     }
 
-    public function test_login_role_tanpa_2fa_memberi_token_penuh_yang_bisa_dipakai(): void
+    public function test_login_role_apa_pun_wajib_2fa_lalu_token_penuh_bisa_dipakai(): void
     {
         $user = $this->makeUser('petugas_bank_sampah');
 
         $res = $this->login($user->username)->assertOk()
-            ->assertJsonPath('data.two_factor_required', false);
-        $token = $res->json('data.token');
-        $this->assertNotEmpty($token);
+            ->assertJsonPath('data.two_factor_required', true);
+        $temp = $res->json('data.token');
+        $this->assertNotEmpty($temp);
 
-        $this->api('GET', '/api/v1/me', [], $token)
+        // Sebelum kode benar, token sementara tidak boleh dipakai.
+        $this->api('GET', '/api/v1/me', [], $temp)->assertStatus(403)->assertJsonPath('code', 'two_factor_required');
+
+        $this->setKnownOtp($user);
+        $full = $this->api('POST', '/api/v1/auth/two-factor', ['code' => '123456'], $temp)
+            ->assertOk()->assertJsonPath('data.two_factor_required', false)->json('data.token');
+
+        $this->api('GET', '/api/v1/me', [], $full)
             ->assertOk()
             ->assertJsonPath('data.username', $user->username)
             ->assertJsonPath('data.primary_role', 'petugas_bank_sampah')

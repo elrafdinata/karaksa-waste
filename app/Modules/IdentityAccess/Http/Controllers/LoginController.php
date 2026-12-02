@@ -112,7 +112,7 @@ class LoginController extends Controller
             'entity_id' => $user->id,
         ]);
 
-        return redirect()->intended(route('dashboard'));
+        return WelcomeController::after($request);
     }
 
     public function destroy(Request $request): RedirectResponse

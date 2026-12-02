@@ -17,11 +17,22 @@ class RouteProtectionTest extends TestCase
     private const PUBLIC_URIS = [
         '/', 'login', 'forgot-password', 'reset-password', 'reset-password/{token}', 'locale',
         'up', 'api/v1/ping', 'api/v1/auth/login',
+        // Versi APK terbaru (publik, hanya-baca; isinya sama dengan tombol unduh di halaman login).
+        'api/v1/app/version',
+        // Masuk otomatis dari aplikasi Android: sengaja publik karena penggantinya adalah tiket sekali pakai
+        // (60 detik, acak 64 karakter, dari token penuh). Dijaga oleh AppLoginTest.
+        'app-login',
+        // Ringkasan agregat untuk halaman depan (tanpa data pribadi); dijaga LandingTest.
+        'ringkasan-publik',
+        // Toko publik: stok agregat tanpa data pembeli; dijaga ShopTest.
+        'toko', 'toko/stok',
+        // Lupa password dari aplikasi (kode email, dibatasi throttle); dijaga ApiPasswordResetTest.
+        'api/v1/auth/forgot', 'api/v1/auth/forgot/verify', 'api/v1/auth/forgot/reset',
     ];
 
     /** Cukup login (tanpa izin modul) karena isinya milik pengguna sendiri atau memfilter sendiri. */
     private const LOGIN_ONLY_NAMES = [
-        'logout', 'dashboard', 'password.change', 'password.update', 'session.keep-alive',
+        'logout', 'dashboard', 'welcome', 'password.change', 'password.update', 'session.keep-alive',
         'sessions.index', 'sessions.destroy-others', 'sessions.destroy',
         'two-factor.show', 'two-factor.verify', 'two-factor.resend',
         'search.index', 'search.suggest', 'search.history.clear',

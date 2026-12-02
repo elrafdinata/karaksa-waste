@@ -12,27 +12,27 @@
  * sehingga class seperti bg-page / text-ink otomatis ikut berubah.
  */
 :root {
-    --kw-page: #f7f3ea;
-    --kw-surface: #fffdf8;
-    --kw-ink: #3b322c;
-    --kw-muted: #7a6f66;
-    --kw-line: #e4dccb;
-    --kw-brand: #5f6b3a;
-    --kw-brand-hover: #4e5930;
-    --kw-brand-soft: #e8ecd8;
-    --kw-on-brand: #fffdf8;
+    --kw-page: #f2f6ec;
+    --kw-surface: #ffffff;
+    --kw-ink: #16281b;
+    --kw-muted: #62705f;
+    --kw-line: #e0e8d6;
+    --kw-brand: #2f6b3a;
+    --kw-brand-hover: #25572f;
+    --kw-brand-soft: #e3f0d3;
+    --kw-on-brand: #ffffff;
 }
 
 .dark {
-    --kw-page: #1f1c18;
-    --kw-surface: #29251f;
-    --kw-ink: #efe8dc;
-    --kw-muted: #a89d90;
-    --kw-line: #3a342d;
-    --kw-brand: #b5c27a;
-    --kw-brand-hover: #c6d28c;
-    --kw-brand-soft: #343b22;
-    --kw-on-brand: #1f1c18;
+    --kw-page: #0c1a11;
+    --kw-surface: #132619;
+    --kw-ink: #e8f1e3;
+    --kw-muted: #93a78f;
+    --kw-line: #213a28;
+    --kw-brand: #c4e085;
+    --kw-brand-hover: #d5ec9d;
+    --kw-brand-soft: #1c3a22;
+    --kw-on-brand: #0f2411;
 }
 
 @theme inline {
@@ -443,7 +443,6 @@ html.kw-theme-anim *::after {
     padding: 0.25rem 0.75rem;
     font-size: 0.75rem;
     background: rgb(255 253 248 / 0.16);
-    backdrop-filter: blur(4px);
 }
 
 .kw-hero .kw-hero-btn {
@@ -681,7 +680,6 @@ input:-webkit-autofill {
     padding: 0.9rem 1rem;
     border-radius: 1.1rem;
     background: rgb(255 253 248 / 0.12);
-    backdrop-filter: blur(6px);
     max-width: 26rem;
 }
 
@@ -823,7 +821,7 @@ main .rounded-2xl.border.text-center.text-muted::before {
 }
 
 .kw-dialog { animation: kw-dialog-in 0.22s var(--kw-ease) both; }
-.kw-backdrop { animation: kw-fade 0.2s ease-out both; backdrop-filter: blur(2px); }
+.kw-backdrop { animation: kw-fade 0.2s ease-out both; }
 
 /* Layar sempit: isian nyaman disentuh dan tidak memicu zoom otomatis di iPhone */
 @media (max-width: 640px) {
@@ -876,3 +874,129 @@ main .rounded-2xl.border.text-center.text-muted::before {
         display: none;
     }
 }
+
+
+/* kw-mobile-fixes: tampilan HP/APK */
+/* Dibuka dari aplikasi Android: bilah loading web disembunyikan (ditandai skrip aplikasi). */
+html.kw-embedded #kw-progress { display: none !important; }
+/* Tombol dan tautan di sel tabel tetap satu baris; judul kolom tidak patah. */
+main td a, main td button, main th { white-space: nowrap; }
+
+
+/* ==========================================================================
+ * Fase 13 / UI modern untuk tampilan dalam APK.
+ * Hanya transform/opacity untuk gerak; tanpa blur agar tidak berkedip.
+ * ========================================================================== */
+:root {
+    --kw-hero-from: #1f5a31;
+    --kw-hero-to: #4f9a3c;
+    --kw-radius: 1.25rem;
+    --kw-shadow-soft: 0 1px 2px rgb(22 40 27 / 0.05), 0 6px 20px rgb(22 40 27 / 0.06);
+    --kw-shadow-lift: 0 4px 10px rgb(22 40 27 / 0.08), 0 16px 36px rgb(22 40 27 / 0.12);
+}
+.dark { --kw-hero-from: #17402a; --kw-hero-to: #2f6b3a; }
+
+html, body { overflow-x: clip; max-width: 100%; }
+body { background: var(--kw-page); font-feature-settings: "cv11", "ss01"; -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { letter-spacing: -0.015em; }
+img, svg, video, canvas { max-width: 100%; }
+
+/* Header & menu: solid, tanpa blur */
+header.sticky, header[class*="sticky"] { background: var(--kw-surface) !important; border-color: var(--kw-line); }
+.backdrop-blur, .backdrop-blur-sm, .backdrop-blur-md { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+/* Kartu */
+main .rounded-2xl.border, main .rounded-xl.border, main .rounded-lg.border {
+    border-radius: var(--kw-radius);
+    border-color: var(--kw-line);
+    box-shadow: var(--kw-shadow-soft);
+}
+main .bg-surface { background: var(--kw-surface); }
+
+/* Tombol: satu bentuk untuk semua halaman (solid, tanpa gradasi/cahaya, tinggi seragam) */
+main button.bg-brand, main a.bg-brand, main input[type="submit"].bg-brand, .kw-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding-inline: 1.15rem;
+    border: 1px solid transparent;
+    border-radius: 0.85rem;
+    background: var(--kw-brand);
+    color: var(--kw-on-brand);
+    font-weight: 600;
+    font-size: 0.9rem;
+    line-height: 1.2;
+    text-align: center;
+    box-shadow: none;
+    transition: background-color 0.15s, transform 0.12s var(--kw-ease);
+}
+main button.bg-brand:hover, main a.bg-brand:hover, .kw-btn:hover { background: var(--kw-brand-hover); }
+main button.bg-brand:active, main a.bg-brand:active { transform: scale(0.98); }
+main button.bg-brand:disabled { opacity: 0.55; }
+/* Tombol bergaris (Cari, Batal, Filter, dsb.) sejajar tingginya dengan tombol hijau */
+main button.border, main a.border.rounded-xl, main a.border.rounded-lg, main button.border-line {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding-inline: 1.1rem;
+    border-radius: 0.85rem;
+    border-color: var(--kw-line);
+    background: var(--kw-surface);
+    color: var(--kw-ink);
+    font-weight: 500;
+    font-size: 0.9rem;
+}
+main button.border:hover, main a.border.rounded-xl:hover { background: var(--kw-brand-soft); }
+main button, main a[class*="rounded"] { touch-action: manipulation; }
+/* Baris filter: isian dan tombol rata dan sama tinggi */
+main form.flex, main form[class*="flex-wrap"] { align-items: stretch; }
+
+/* Isian */
+main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), main select, main textarea {
+    min-height: 2.75rem;
+    border-radius: 0.85rem;
+    border: 1px solid var(--kw-line);
+    background: var(--kw-surface);
+    color: var(--kw-ink);
+    font-size: 16px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+main input:focus, main select:focus, main textarea:focus {
+    outline: none;
+    border-color: var(--kw-brand);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--kw-brand) 18%, transparent);
+}
+
+/* Menu samping */
+.kw-navlink { border-radius: 0.9rem; padding: 0.7rem 0.85rem; min-height: 2.75rem; }
+.kw-navlink.is-active {
+    background: var(--kw-brand);
+    color: var(--kw-on-brand);
+    box-shadow: none;
+}
+.kw-navlink.is-active svg { color: var(--kw-on-brand); }
+.kw-navlink.is-active::before { display: none; }
+
+/* Sapaan */
+.kw-hero { border-radius: 1.75rem; }
+
+/* Tabel: bisa digeser, tidak melebarkan halaman */
+main table { border-collapse: separate; border-spacing: 0; }
+main thead th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--kw-muted); }
+main tbody tr { transition: background-color 0.12s; }
+main tbody tr:hover { background: var(--kw-brand-soft); }
+main .overflow-x-auto { -webkit-overflow-scrolling: touch; }
+
+/* Area aman ponsel */
+@media (max-width: 640px) {
+    main { padding-bottom: calc(1.5rem + env(safe-area-inset-bottom)); }
+    main h1 { font-size: 1.4rem; }
+    .kw-toast, .kw-dialog { max-width: calc(100vw - 1.5rem); }
+}
+
+/* Cegah kedip saat gulir: pisahkan lapisan gambar, matikan animasi berat */
+.kw-auth-orb { animation: none !important; }
+.kw-stat, .kw-hero { transform: translateZ(0); }
